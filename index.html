@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Last War: Survival</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Orbitron:wght@700;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+:root{--c:#00e5ff;--c2:#80ffff;--pk:#ff4fc8;--gr:#00e676;--rd:#ff3d5a;--gd:#ffd54f;}
+html,body{width:100%;height:100%;overflow:hidden;background:#050a14;font-family:'Nunito',sans-serif;user-select:none;}
+#c{position:fixed;inset:0;z-index:0;}
+.screen{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .28s;}
+.screen.active{opacity:1;pointer-events:all;}
+
+/* MENU */
+#menu{background:radial-gradient(ellipse at 50% 55%,#091828 0%,#050a14 70%);}
+.ll{font-family:‘Orbitron’,sans-serif;font-size:clamp(38px,10vw,86px);font-weight:900;line-height:1;
+background:linear-gradient(180deg,#fff 0%,var(–c2) 40%,var(–c) 100%);
+-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+filter:drop-shadow(0 0 22px rgba(0,229,255,.5));}
+.lw{font-family:‘Orbitron’,sans-serif;font-size:clamp(17px,5vw,44px);font-weight:700;color:var(–pk);letter-spacing:10px;margin-top:-4px;}
+.lsep{width:180px;height:2px;background:linear-gradient(90deg,transparent,var(–c),transparent);margin:12px auto;}
+.lsub{font-size:11px;letter-spacing:5px;color:rgba(0,229,255,.4);margin-bottom:40px;}
+
+.bp{width:min(290px,78vw);height:56px;position:relative;cursor:pointer;border:none;background:none;}
+.bpi{width:100%;height:100%;
+background:linear-gradient(90deg,#0099cc,var(–c) 38%,var(–c2) 52%,var(–c) 66%,#0099cc);
+clip-path:polygon(14px 0%,calc(100% - 14px) 0%,100% 50%,calc(100% - 14px) 100%,14px 100%,0% 50%);
+display:flex;align-items:center;justify-content:center;
+font-family:‘Orbitron’,sans-serif;font-size:18px;font-weight:900;color:#001a2e;letter-spacing:5px;
+overflow:hidden;position:relative;transition:filter .15s,transform .1s;}
+.bpi::after{content:’’;position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:translateX(-120%);transition:transform .5s;}
+.bp:hover .bpi::after{transform:translateX(120%);}
+.bp:hover .bpi{filter:brightness(1.18);}
+.bp:active .bpi{transform:scale(.95);}
+.rng{position:absolute;inset:-5px;pointer-events:none;
+clip-path:polygon(14px 0%,calc(100% - 14px) 0%,100% 50%,calc(100% - 14px) 100%,14px 100%,0% 50%);
+border:2px solid var(–c);animation:rp 2.2s ease-in-out infinite;}
+@keyframes rp{0%,100%{opacity:0;transform:scale(.93)}50%{opacity:.5;transform:scale(1.05)}}
+
+.bsm{width:min(180px,52vw);height:42px;cursor:pointer;border:2px solid rgba(0,229,255,.25);
+background:rgba(0,229,255,.05);border-radius:4px;display:flex;align-items:center;
+justify-content:center;gap:7px;font-size:14px;font-weight:800;color:var(–c);
+letter-spacing:2px;transition:all .2s;margin-top:11px;}
+.bsm:hover{background:rgba(0,229,255,.12);border-color:var(–c);}
+.mi{font-size:12px;color:rgba(0,229,255,.38);letter-spacing:2px;display:flex;gap:11px;margin-top:13px;}
+.iv{color:var(–c2);font-family:‘Orbitron’,sans-serif;font-size:11px;}
+
+/* UPGRADES */
+#upgrades{background:rgba(3,7,16,.98);justify-content:flex-start;padding:0;}
+.uh{width:100%;padding:16px 20px 12px;border-bottom:2px solid rgba(0,229,255,.1);
+display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.ut{font-family:‘Orbitron’,sans-serif;font-size:16px;color:var(–c);letter-spacing:3px;}
+.ug{font-family:‘Orbitron’,sans-serif;font-size:13px;color:var(–gd);}
+.ul{flex:1;overflow-y:auto;width:100%;padding:12px 16px;display:flex;flex-direction:column;gap:9px;}
+.uc{background:rgba(0,229,255,.04);border:1px solid rgba(0,229,255,.15);border-radius:9px;
+padding:13px 14px;display:flex;align-items:center;gap:13px;}
+.un{font-size:14px;font-weight:800;color:#e0f7fa;}
+.ud{font-size:11px;color:rgba(224,247,250,.38);margin-top:1px;}
+.ulv{font-size:10px;color:var(–c);margin-top:4px;font-family:‘Orbitron’,sans-serif;}
+.ub{padding:8px 14px;background:linear-gradient(135deg,#0088bb,var(–c));border:none;cursor:pointer;
+color:#001a2e;font-size:12px;font-weight:800;border-radius:5px;flex-shrink:0;
+transition:filter .15s;white-space:nowrap;}
+.ub:hover{filter:brightness(1.2);}
+.ub:disabled{background:rgba(255,255,255,.06);color:rgba(255,255,255,.2);cursor:default;filter:none;}
+.bb{width:100%;padding:14px;flex-shrink:0;background:rgba(0,229,255,.04);border:none;
+border-top:2px solid rgba(0,229,255,.1);color:var(–c);font-size:13px;font-weight:800;
+letter-spacing:3px;cursor:pointer;transition:background .2s;}
+.bb:hover{background:rgba(0,229,255,.09);}
+::-webkit-scrollbar{width:2px;}::-webkit-scrollbar-thumb{background:var(–c);}
+
+/* HUD */
+#hud{position:fixed;inset:0;z-index:20;pointer-events:none;display:none;}
+#hud.active{display:block;}
+.htop{position:absolute;top:0;left:0;right:0;padding:10px 16px 0;
+display:flex;align-items:flex-start;justify-content:space-between;
+background:linear-gradient(to bottom,rgba(3,7,16,.8),transparent);}
+.hwv{font-family:‘Orbitron’,sans-serif;font-size:11px;color:rgba(0,229,255,.6);letter-spacing:2px;margin-top:4px;}
+.hct{text-align:center;}
+.hnum{font-family:‘Orbitron’,sans-serif;font-size:32px;font-weight:900;color:#fff;
+text-shadow:0 0 18px var(–c),0 0 36px rgba(0,229,255,.3);line-height:1;}
+.hlbl{font-size:9px;color:rgba(0,229,255,.42);letter-spacing:3px;}
+.hkl{font-family:‘Orbitron’,sans-serif;font-size:11px;color:var(–gd);margin-top:4px;}
+.pw{position:absolute;top:68px;left:14px;right:14px;height:4px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden;}
+.pf{height:100%;background:linear-gradient(90deg,var(–c),var(–c2));border-radius:2px;transition:width .2s;box-shadow:0 0 5px var(–c);width:0%;}
+.sz{position:absolute;bottom:0;left:0;right:0;height:140px;pointer-events:all;
+background:linear-gradient(to top,rgba(3,7,16,.5),transparent);
+display:flex;align-items:flex-end;justify-content:center;padding-bottom:18px;}
+.sh{font-size:10px;letter-spacing:4px;color:rgba(255,255,255,.18);text-align:center;}
+#pbtn{position:absolute;top:8px;right:14px;width:36px;height:36px;pointer-events:all;cursor:pointer;
+background:rgba(0,229,255,.1);border:1px solid rgba(0,229,255,.3);border-radius:6px;
+display:flex;align-items:center;justify-content:center;font-size:15px;z-index:25;
+color:#fff;transition:background .2s;}
+#pbtn:hover{background:rgba(0,229,255,.22);}
+
+/* PAUSE */
+#pause-screen{background:rgba(3,7,16,.92);backdrop-filter:blur(6px);}
+.ptitle{font-family:‘Orbitron’,sans-serif;font-size:22px;color:var(–c);letter-spacing:5px;margin-bottom:24px;}
+.pmenu{display:flex;flex-direction:column;gap:12px;align-items:center;}
+
+/* RESULT */
+#result-screen{background:rgba(3,7,16,.97);gap:9px;}
+.ri{font-size:66px;animation:pop .5s cubic-bezier(.34,1.56,.64,1) both;}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.rttl{font-family:‘Orbitron’,sans-serif;font-size:24px;font-weight:900;letter-spacing:4px;margin-top:7px;}
+.rttl.win{color:var(–c);text-shadow:0 0 18px var(–c);}
+.rttl.lose{color:var(–rd);}
+.rstat{font-size:13px;color:rgba(224,247,250,.38);letter-spacing:2px;margin-top:5px;}
+.rco{font-family:‘Orbitron’,sans-serif;font-size:15px;color:var(–gd);margin-top:3px;}
+.rb{display:flex;flex-direction:column;align-items:center;gap:9px;margin-top:20px;}
+</style>
+
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<!-- MENU -->
+
+<div class="screen active" id="menu">
+  <div style="text-align:center">
+    <div class="ll">LAST WAR</div>
+    <div class="lw">SURVIVAL</div>
+    <div class="lsep"></div>
+    <div class="lsub">SHOOT · SLIDE · SURVIVE</div>
+  </div>
+  <button class="bp" id="btn-play"><div class="rng"></div><div class="bpi">▶ &nbsp;PLAY</div></button>
+  <button class="bsm" id="btn-upg">⚙ &nbsp;UPGRADES</button>
+  <div class="mi">
+    <span>SQUAD <span class="iv" id="m-sq">3</span></span>
+    <span style="opacity:.2">|</span>
+    <span>🪙 <span class="iv" id="m-co">0</span></span>
+    <span style="opacity:.2">|</span>
+    <span>WAVE <span class="iv" id="m-wv">1</span></span>
+  </div>
+</div>
+
+<!-- UPGRADES -->
+
+<div class="screen" id="upgrades">
+  <div class="uh"><div class="ut">UPGRADES</div><div class="ug">🪙 <span id="uc-v">0</span></div></div>
+  <div class="ul" id="ulist"></div>
+  <button class="bb" id="btn-back">← BACK</button>
+</div>
+
+<!-- HUD -->
+
+<div id="hud">
+  <div class="htop">
+    <div class="hwv" id="h-wv">WAVE 1</div>
+    <div class="hct">
+      <div class="hnum" id="h-ct">3</div>
+      <div class="hlbl">SOLDIERS</div>
+    </div>
+    <div class="hkl" id="h-kl">0 KILLS</div>
+  </div>
+  <div class="pw"><div class="pf" id="pf"></div></div>
+  <div class="sz"><div class="sh">← SLIDE TO MOVE →</div></div>
+  <div id="pbtn">⏸</div>
+</div>
+
+<!-- PAUSE -->
+
+<div class="screen" id="pause-screen">
+  <div class="ptitle">PAUSED</div>
+  <div class="pmenu">
+    <button class="bp" id="btn-resume"><div class="bpi" style="font-size:16px;letter-spacing:3px;">▶ RESUME</div></button>
+    <button class="bsm" id="btn-pmenu" style="margin-top:0">MAIN MENU</button>
+  </div>
+</div>
+
+<!-- RESULT -->
+
+<div class="screen" id="result-screen">
+  <div class="ri" id="r-ic">🏆</div>
+  <div class="rttl" id="r-tt">VICTORY</div>
+  <div class="rstat" id="r-st"></div>
+  <div class="rco" id="r-co"></div>
+  <div class="rb">
+    <button class="bp" id="btn-again"><div class="bpi" style="font-size:16px;letter-spacing:3px;">PLAY AGAIN</div></button>
+    <button class="bsm" id="btn-rmenu" style="margin-top:0">MAIN MENU</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+// ─────────────────────────────────────
+// AUDIO
+// ─────────────────────────────────────
+var AC = null;
+function getAC() {
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {} }
+  return AC;
+}
+function sndShoot() {
+  var ac = getAC(); if (!ac) return;
+  var o = ac.createOscillator(), g = ac.createGain();
+  o.connect(g); g.connect(ac.destination);
+  o.frequency.setValueAtTime(900, ac.currentTime);
+  o.frequency.exponentialRampToValueAtTime(200, ac.currentTime + .06);
+  g.gain.setValueAtTime(.1, ac.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .07);
+  o.start(); o.stop(ac.currentTime + .07);
+}
+function sndEShoot() {
+  var ac = getAC(); if (!ac) return;
+  var o = ac.createOscillator(), g = ac.createGain();
+  o.connect(g); g.connect(ac.destination);
+  o.frequency.setValueAtTime(280, ac.currentTime);
+  o.frequency.exponentialRampToValueAtTime(70, ac.currentTime + .09);
+  g.gain.setValueAtTime(.07, ac.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .09);
+  o.start(); o.stop(ac.currentTime + .09);
+}
+function sndHit() {
+  var ac = getAC(); if (!ac) return;
+  var buf = ac.createBuffer(1, ac.sampleRate * .04, ac.sampleRate);
+  var d = buf.getChannelData(0);
+  for (var i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2);
+  var src = ac.createBufferSource(), g = ac.createGain();
+  src.buffer = buf; src.connect(g); g.connect(ac.destination);
+  g.gain.value = .18; src.start();
+}
+function sndKill() {
+  var ac = getAC(); if (!ac) return;
+  var o = ac.createOscillator(), g = ac.createGain();
+  o.type = 'triangle'; o.connect(g); g.connect(ac.destination);
+  o.frequency.setValueAtTime(440, ac.currentTime);
+  o.frequency.setValueAtTime(660, ac.currentTime + .05);
+  o.frequency.setValueAtTime(880, ac.currentTime + .1);
+  g.gain.setValueAtTime(.13, ac.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .2);
+  o.start(); o.stop(ac.currentTime + .2);
+}
+function sndGate(good) {
+  var ac = getAC(); if (!ac) return;
+  var freqs = good ? [523, 659, 784] : [392, 330, 262];
+  for (var i = 0; i < freqs.length; i++) {
+    (function(freq, delay) {
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.connect(g); g.connect(ac.destination);
+      o.frequency.value = freq;
+      var t = ac.currentTime + delay;
+      g.gain.setValueAtTime(.15, t);
+      g.gain.exponentialRampToValueAtTime(.001, t + .18);
+      o.start(t); o.stop(t + .18);
+    })(freqs[i], i * .09);
+  }
+}
+function sndLose() {
+  var ac = getAC(); if (!ac) return;
+  var o = ac.createOscillator(), g = ac.createGain();
+  o.type = 'sawtooth'; o.connect(g); g.connect(ac.destination);
+  o.frequency.setValueAtTime(220, ac.currentTime);
+  o.frequency.exponentialRampToValueAtTime(55, ac.currentTime + .6);
+  g.gain.setValueAtTime(.13, ac.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .6);
+  o.start(); o.stop(ac.currentTime + .6);
+}
+
+// ─────────────────────────────────────
+// SAVE
+// ─────────────────────────────────────
+var SK = 'lws6';
+var S = {
+  coins: 0, wave: 1,
+  upg: {
+    squad: {lv:0,base:3, cost:40,per:3,   icon:'👥',name:'Squad Size',  desc:'Start with more soldiers'},
+    frate: {lv:0,base:5, cost:30,per:1.5, icon:'⚡',name:'Fire Rate',   desc:'Bullets/sec per soldier'},
+    dmg:   {lv:0,base:1, cost:25,per:.8,  icon:'💥',name:'Bullet Power',desc:'Damage per bullet'},
+    speed: {lv:0,base:1.2,cost:20,per:.25,icon:'💨',name:'Slide Speed', desc:'Sideways slide sensitivity'},
+  }
+};
+try { var _d = JSON.parse(localStorage.getItem(SK)); if (_d) S = _d; } catch(e) {}
+function save() { try { localStorage.setItem(SK, JSON.stringify(S)); } catch(e) {} }
+function uval(k) { return S.upg[k].base + S.upg[k].lv * S.upg[k].per; }
+
+// ─────────────────────────────────────
+// RENDERER
+// ─────────────────────────────────────
+var renderer = new THREE.WebGLRenderer({
+  canvas: document.getElementById('c'),
+  antialias: false,
+  powerPreference: 'high-performance'
+});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+renderer.shadowMap.enabled = false;
+renderer.setClearColor(0x050a14);
+
+var scene  = new THREE.Scene();
+var mScene = new THREE.Scene();
+scene.fog  = new THREE.Fog(0x050a14, 28, 58);
+
+var cam  = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, .1, 80);
+cam.position.set(0, 11, 10);
+cam.lookAt(0, 0, -4);
+
+var mCam = new THREE.PerspectiveCamera(52, innerWidth/innerHeight, .1, 80);
+mCam.position.set(0, 10, 18);
+mCam.lookAt(0, 0, -2);
+
+function onResize() {
+  renderer.setSize(innerWidth, innerHeight);
+  cam.aspect = mCam.aspect = innerWidth / innerHeight;
+  cam.updateProjectionMatrix();
+  mCam.updateProjectionMatrix();
+}
+onResize();
+window.addEventListener('resize', onResize);
+
+// ─────────────────────────────────────
+// LIGHTS
+// ─────────────────────────────────────
+scene.add(new THREE.AmbientLight(0xb0d8ff, 2.2));
+var dL = new THREE.DirectionalLight(0xffffff, 1.8);
+dL.position.set(4, 14, 8);
+scene.add(dL);
+var squadGlow = new THREE.PointLight(0x00e5ff, 5, 20);
+scene.add(squadGlow);
+
+mScene.add(new THREE.AmbientLight(0x80c8ff, 2.5));
+var mDL = new THREE.DirectionalLight(0xffffff, 1.6);
+mDL.position.set(5, 12, 6);
+mScene.add(mDL);
+var mBL = new THREE.PointLight(0x00e5ff, 6, 32);
+mBL.position.set(-6, 5, 4);
+mScene.add(mBL);
+var mPL = new THREE.PointLight(0xff4fc8, 4, 26);
+mPL.position.set(6, 4, 4);
+mScene.add(mPL);
+
+// ─────────────────────────────────────
+// MENU SCENE
+// ─────────────────────────────────────
+var mgMesh = new THREE.Mesh(
+  new THREE.PlaneGeometry(22, 80),
+  new THREE.MeshLambertMaterial({color: 0x2a3040})
+);
+mgMesh.rotation.x = -Math.PI / 2;
+mScene.add(mgMesh);
+
+for (var i = 0; i < 20; i++) {
+  var strip = new THREE.Mesh(
+    new THREE.PlaneGeometry(.15, 2.2),
+    new THREE.MeshLambertMaterial({color: 0xf0e040})
+  );
+  strip.rotation.x = -Math.PI / 2;
+  strip.position.set(0, .01, -i * 4 + 8);
+  mScene.add(strip);
+}
+[-3.6, 3.6].forEach(function(x) {
+  var line = new THREE.Mesh(
+    new THREE.PlaneGeometry(.1, 80),
+    new THREE.MeshLambertMaterial({color: 0xffffff, transparent: true, opacity: .5})
+  );
+  line.rotation.x = -Math.PI / 2;
+  line.position.set(x, .01, -30);
+  mScene.add(line);
+});
+var bClrs = [0x80deea, 0xb39ddb, 0x90caf9, 0xce93d8, 0x80cbc4];
+for (var i = 0; i < 14; i++) {
+  var bh = 1.5 + Math.random() * 5;
+  var bw = 1.2 + Math.random() * 2;
+  var bMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(bw, bh, bw * .8),
+    new THREE.MeshLambertMaterial({color: bClrs[i % bClrs.length]})
+  );
+  bMesh.position.set((i % 2 === 0 ? 1 : -1) * (5 + Math.random() * 7), bh / 2, -i * 4 - 2);
+  mScene.add(bMesh);
+}
+var mpGeo = new THREE.BufferGeometry();
+var mpN   = 80;
+var mpPos = new Float32Array(mpN * 3);
+for (var i = 0; i < mpN; i++) {
+  mpPos[i*3]   = (Math.random() - .5) * 26;
+  mpPos[i*3+1] = .5 + Math.random() * 7;
+  mpPos[i*3+2] = (Math.random() - .5) * 26;
+}
+mpGeo.setAttribute('position', new THREE.BufferAttribute(mpPos, 3));
+var mPts = new THREE.Points(mpGeo, new THREE.PointsMaterial({color: 0x00e5ff, size: .13, transparent: true, opacity: .6}));
+mScene.add(mPts);
+
+// ─────────────────────────────────────
+// ROAD TEXTURE
+// ─────────────────────────────────────
+function mkRoadTex() {
+  var cv = document.createElement('canvas');
+  cv.width = 128; cv.height = 256;
+  var cx = cv.getContext('2d');
+  cx.fillStyle = '#2e3848'; cx.fillRect(0, 0, 128, 256);
+  for (var y = 18; y < 256; y += 72) {
+    cx.fillStyle = 'rgba(240,224,64,.8)';
+    cx.fillRect(58, y, 12, 36);
+  }
+  cx.fillStyle = 'rgba(255,255,255,.5)';
+  cx.fillRect(4, 0, 6, 256);
+  cx.fillRect(118, 0, 6, 256);
+  var t = new THREE.CanvasTexture(cv);
+  t.wrapS = THREE.RepeatWrapping;
+  t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(1, 10);
+  return t;
+}
+var roadTex = mkRoadTex();
+var roadOff = 0;
+
+// ─────────────────────────────────────
+// SHARED GEOMETRY (perf)
+// ─────────────────────────────────────
+var G_BODY   = new THREE.BoxGeometry(.42, .56, .28);
+var G_HEAD   = new THREE.SphereGeometry(.15, 8, 8);
+var G_CYL    = new THREE.CylinderGeometry(.035, .035, .44, 6);
+var G_VISOR  = new THREE.BoxGeometry(.2, .09, .05);
+var G_RING   = new THREE.RingGeometry(.19, .25, 14);
+var G_CONE   = new THREE.ConeGeometry(.05, .22, 5);
+var G_BULLET = new THREE.SphereGeometry(.07, 5, 5);
+var G_VFX    = new THREE.SphereGeometry(.09, 4, 4);
+var G_STAR   = new THREE.OctahedronGeometry(.12);
+var G_LABEL  = new THREE.PlaneGeometry(1.3, .65);
+
+// ─────────────────────────────────────
+// CONSTANTS
+// ─────────────────────────────────────
+var LANE       = 6;
+var SQUAD_Z    = 5;
+var WORLD_SPD  = 5;
+var BSPD       = 18;
+var E_SHOOT_CD = 1.6;
+
+// ─────────────────────────────────────
+// MAKE SOLDIER
+// ─────────────────────────────────────
+function mkSoldier() {
+  var g = new THREE.Group();
+  var body = new THREE.Mesh(G_BODY, new THREE.MeshLambertMaterial({color: 0x00bcd4, emissive: 0x006080, emissiveIntensity: .45}));
+  body.position.y = .28; g.add(body);
+  var head = new THREE.Mesh(G_HEAD, new THREE.MeshLambertMaterial({color: 0x00e5ff, emissive: 0x007090, emissiveIntensity: .4}));
+  head.position.y = .72; g.add(head);
+  var viz = new THREE.Mesh(G_VISOR, new THREE.MeshLambertMaterial({color: 0x001a2e, emissive: 0x00ffff, emissiveIntensity: 1}));
+  viz.position.set(0, .72, .14); g.add(viz);
+  var gun = new THREE.Mesh(G_CYL, new THREE.MeshLambertMaterial({color: 0x1a3a4a}));
+  gun.rotation.x = Math.PI / 2;
+  gun.position.set(.19, .44, -.25); g.add(gun);
+  var ring = new THREE.Mesh(G_RING, new THREE.MeshBasicMaterial({color: 0x00e5ff, transparent: true, opacity: .38, side: THREE.DoubleSide}));
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = .02; g.add(ring);
+  g._ph = Math.random() * Math.PI * 2;
+  return g;
+}
+
+// ─────────────────────────────────────
+// MAKE ENEMY PAIR
+// ─────────────────────────────────────
+function mkEnemyPair(hp) {
+  var group = new THREE.Group();
+  for (var s = -1; s <= 1; s += 2) {
+    var eg = new THREE.Group();
+    var body = new THREE.Mesh(G_BODY, new THREE.MeshLambertMaterial({color: 0xff3d5a, emissive: 0x660010, emissiveIntensity: .55}));
+    body.position.y = .28; eg.add(body);
+    var head = new THREE.Mesh(G_HEAD, new THREE.MeshLambertMaterial({color: 0xff6b6b, emissive: 0x440000, emissiveIntensity: .4}));
+    head.position.y = .72; eg.add(head);
+    for (var h = -1; h <= 1; h += 2) {
+      var horn = new THREE.Mesh(G_CONE, new THREE.MeshLambertMaterial({color: 0xcc0022}));
+      horn.position.set(h * .09, .93, 0); eg.add(horn);
+    }
+    // gun pointing toward player (+z)
+    var egun = new THREE.Mesh(G_CYL, new THREE.MeshLambertMaterial({color: 0x2a1010}));
+    egun.rotation.x = Math.PI / 2;
+    egun.position.set(-s * .18, .44, .26); eg.add(egun);
+    // eye glow
+    var eye = new THREE.Mesh(G_VFX, new THREE.MeshBasicMaterial({color: 0xff2200}));
+    eye.position.set(0, .72, .14); eg.add(eye);
+    eg.position.x = s * .36;
+    group.add(eg);
+  }
+  // HP label
+  var cv  = document.createElement('canvas');
+  cv.width = 128; cv.height = 64;
+  var cx  = cv.getContext('2d');
+  var tex = new THREE.CanvasTexture(cv);
+  function updLbl(n) {
+    cx.clearRect(0, 0, 128, 64);
+    var pct = n / hp;
+    cx.fillStyle = pct > .6 ? '#fff' : pct > .3 ? '#ffd54f' : '#ff5252';
+    cx.font = 'bold 44px Arial';
+    cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.shadowColor = pct > .6 ? '#00e5ff' : '#ff0000';
+    cx.shadowBlur = 10;
+    cx.fillText(Math.max(0, Math.ceil(n)), 64, 36);
+    tex.needsUpdate = true;
+  }
+  updLbl(hp);
+  var lbl = new THREE.Mesh(G_LABEL, new THREE.MeshBasicMaterial({map: tex, transparent: true, depthWrite: false}));
+  lbl.position.y = 1.6;
+  group.add(lbl);
+  group._upd = updLbl;
+  group._ph  = Math.random() * Math.PI * 2;
+  group._eShoot = Math.random() * E_SHOOT_CD;
+  return group;
+}
+
+// ─────────────────────────────────────
+// MAKE GATE WALL
+// ─────────────────────────────────────
+function mkGate(label, isGreen) {
+  var g   = new THREE.Group();
+  var col = isGreen ? 0x00e676 : 0xff3d5a;
+  var ec  = isGreen ? 0x003a1a : 0x3a0010;
+  var slab = new THREE.Mesh(
+    new THREE.BoxGeometry(LANE - .2, 4, .4),
+    new THREE.MeshLambertMaterial({color: col, emissive: ec, emissiveIntensity: .5, transparent: true, opacity: .82})
+  );
+  slab.position.y = 2;
+  g.add(slab);
+  var barM = new THREE.MeshLambertMaterial({color: isGreen ? 0x69f0ae : 0xff6b8a, emissive: col, emissiveIntensity: .85});
+  var topBar = new THREE.Mesh(new THREE.BoxGeometry(LANE - .1, .22, .52), barM);
+  topBar.position.y = 4.2; g.add(topBar);
+  var botBar = new THREE.Mesh(new THREE.BoxGeometry(LANE - .1, .22, .52), barM);
+  botBar.position.y = -.1; g.add(botBar);
+  var pt = new THREE.PointLight(col, 4, 11);
+  pt.position.y = 2;
+  g.add(pt);
+  // label canvas
+  var cv  = document.createElement('canvas');
+  cv.width = 256; cv.height = 128;
+  var cx  = cv.getContext('2d');
+  cx.clearRect(0, 0, 256, 128);
+  cx.fillStyle = '#fff';
+  cx.font = 'bold 72px Arial';
+  cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  cx.shadowColor = isGreen ? '#00ff88' : '#ff3366';
+  cx.shadowBlur  = 20;
+  cx.fillText(label, 128, 68);
+  var tex = new THREE.CanvasTexture(cv);
+  var lbl = new THREE.Mesh(
+    new THREE.PlaneGeometry(LANE * .82, 2),
+    new THREE.MeshBasicMaterial({map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide})
+  );
+  lbl.position.set(0, 2, .28);
+  g.add(lbl);
+  g._pt = pt;
+  g._ph = Math.random() * Math.PI * 2;
+  return g;
+}
+
+// ─────────────────────────────────────
+// ARENA
+// ─────────────────────────────────────
+var gObjs = [];
+function scAdd(o) { scene.add(o); gObjs.push(o); }
+
+function buildArena() {
+  var roadMat = new THREE.MeshLambertMaterial({map: roadTex});
+  var road = new THREE.Mesh(new THREE.PlaneGeometry(LANE * 2 + 2, 110), roadMat);
+  road.rotation.x = -Math.PI / 2;
+  road.position.set(0, 0, -38);
+  scAdd(road);
+
+  [-LANE, LANE].forEach(function(x) {
+    var curb = new THREE.Mesh(
+      new THREE.BoxGeometry(.55, .16, 110),
+      new THREE.MeshLambertMaterial({color: 0xc8dde8})
+    );
+    curb.position.set(x, .08, -38);
+    scAdd(curb);
+    var strip = new THREE.Mesh(
+      new THREE.BoxGeometry(.07, .18, 110),
+      new THREE.MeshBasicMaterial({color: 0x00e5ff, transparent: true, opacity: .28})
+    );
+    strip.position.set(x, .09, -38);
+    scAdd(strip);
+  });
+
+  // streetlights
+  for (var z = -6; z > -50; z -= 14) {
+    [-LANE + .3, LANE - .3].forEach(function(x) {
+      var pole = new THREE.Mesh(
+        new THREE.CylinderGeometry(.07, .07, 3.2, 6),
+        new THREE.MeshLambertMaterial({color: 0x445566})
+      );
+      pole.position.set(x, 1.6, z);
+      scAdd(pole);
+      var lamp = new THREE.Mesh(
+        new THREE.BoxGeometry(.4, .12, .4),
+        new THREE.MeshLambertMaterial({color: 0xaaddff, emissive: 0x00aaff, emissiveIntensity: .7})
+      );
+      lamp.position.set(x, 3.25, z);
+      scAdd(lamp);
+    });
+  }
+}
+
+// ─────────────────────────────────────
+// TRIANGLE POSITIONS
+// ─────────────────────────────────────
+function triPos(n) {
+  var pts = [], row = 1, count = 0;
+  while (count < n) {
+    var inRow = Math.min(row, n - count);
+    for (var i = 0; i < inRow; i++) {
+      pts.push({x: (i - (inRow - 1) / 2) * .55, z: -(row - 1) * .55});
+    }
+    count += inRow; row++;
+  }
+  return pts;
+}
+
+// ─────────────────────────────────────
+// GAME STATE
+// ─────────────────────────────────────
+var gs = 'menu', paused = false;
+var soldiers = [], enemies = [], bullets = [], vfx = [], walls = [];
+var playerX = 0, wave = 1, kills = 0, totalE = 0;
+var fRate = 5, bDmg = 1, mSpeed = 1.2;
+var alive = true, gTime = 0, gateSpawned = false;
+var sTimes = [];
+var lastShootSnd = 0, lastESnd = 0;
+
+// ─────────────────────────────────────
+// SPAWN
+// ─────────────────────────────────────
+function spawnSquad(n) {
+  soldiers.forEach(function(s) { scene.remove(s.mesh); });
+  soldiers = []; sTimes = [];
+  var pts = triPos(n);
+  for (var i = 0; i < pts.length; i++) {
+    var m = mkSoldier();
+    m.position.set(playerX + pts[i].x, 0, SQUAD_Z + pts[i].z);
+    scAdd(m);
+    soldiers.push({mesh: m, offX: pts[i].x, offZ: pts[i].z, hp: 5});
+    sTimes.push(i * (1 / fRate / Math.max(1, n)) * .9);
+  }
+}
+
+function spawnWave() {
+  enemies = [];
+  var pc   = 2 + wave;
+  totalE   = pc;
+  var cols = Math.min(pc, 3);
+  var rows = Math.ceil(pc / cols);
+  var n    = 0;
+  for (var r = 0; r < rows && n < pc; r++) {
+    for (var c = 0; c < cols && n < pc; c++) {
+      var hp = Math.ceil((8 + wave * 5) * (.8 + Math.random() * .4));
+      var m  = mkEnemyPair(hp);
+      var ex = cols > 1 ? (-LANE * .75 + c * LANE * 1.5 / (cols - 1)) : 0;
+      var ez = -(18 + r * 5);
+      m.position.set(ex, 0, ez);
+      scAdd(m);
+      enemies.push({mesh: m, hp: hp, maxHp: hp, x: ex, z: ez, active: true, flash: 0});
+      n++;
+    }
+  }
+}
+
+// ─────────────────────────────────────
+// GATE OPS
+// ─────────────────────────────────────
+var GOOD = [
+  {l:'+10', fn: function(n){return n+10;}},
+  {l:'+5',  fn: function(n){return n+5;}},
+  {l:'×2',  fn: function(n){return n*2;}},
+  {l:'×3',  fn: function(n){return n*3;}},
+  {l:'+20', fn: function(n){return n+20;}},
+  {l:'+15', fn: function(n){return n+15;}},
+];
+var BAD = [
+  {l:'÷2', fn: function(n){return Math.max(1,Math.floor(n/2));}},
+  {l:'-5', fn: function(n){return Math.max(1,n-5);}},
+  {l:'÷3', fn: function(n){return Math.max(1,Math.floor(n/3));}},
+  {l:'-3', fn: function(n){return Math.max(1,n-3);}},
+];
+
+function spawnGates() {
+  var r = Math.random(), opA, opB;
+  if (r < .4) {
+    var pg = GOOD.slice().sort(function(){return Math.random()-.5;});
+    opA = {l:pg[0].l, fn:pg[0].fn, good:true};
+    opB = {l:pg[1].l, fn:pg[1].fn, good:true};
+  } else if (r < .75) {
+    var g0 = GOOD[Math.floor(Math.random()*GOOD.length)];
+    var b0 = BAD[Math.floor(Math.random()*BAD.length)];
+    opA = {l:g0.l, fn:g0.fn, good:true};
+    opB = {l:b0.l, fn:b0.fn, good:false};
+    if (Math.random() > .5) { var tmp=opA; opA=opB; opB=tmp; }
+  } else {
+    var pb = BAD.slice().sort(function(){return Math.random()-.5;});
+    opA = {l:pb[0].l, fn:pb[0].fn, good:false};
+    opB = {l:pb[1].l, fn:pb[1].fn, good:false};
+  }
+  var gz = SQUAD_Z - 28;
+  var pairs = [[- LANE/2 - .05, opA], [LANE/2 + .05, opB]];
+  for (var i = 0; i < pairs.length; i++) {
+    var mx   = pairs[i][0];
+    var mop  = pairs[i][1];
+    var mesh = mkGate(mop.l, mop.good);
+    mesh.position.set(mx, 0, gz);
+    scAdd(mesh);
+    walls.push({mesh: mesh, op: mop, z: gz, triggered: false, gx: mx});
+  }
+}
+
+function applyOp(op) {
+  var newN = Math.max(1, op.fn(soldiers.length));
+  spawnSquad(newN);
+  document.getElementById('h-ct').textContent = soldiers.length;
+  sndGate(op.good);
+  spawnStars(playerX, 3, SQUAD_Z);
+}
+
+// ─────────────────────────────────────
+// VFX (simple pooling)
+// ─────────────────────────────────────
+var vfxPool = [];
+function getV() {
+  if (vfxPool.length) return vfxPool.pop();
+  return {mesh: new THREE.Mesh(G_VFX, new THREE.MeshBasicMaterial({transparent: true, depthWrite: false})), vx:0,vy:0,vz:0, life:0, spin:false};
+}
+function retV(v) { scene.remove(v.mesh); vfxPool.push(v); }
+
+function spawnPops(x, y, z, color, n) {
+  n = n || 5;
+  for (var i = 0; i < n; i++) {
+    var v = getV();
+    v.mesh.material.color.set(color);
+    v.mesh.material.opacity = 1;
+    v.mesh.position.set(x, y, z);
+    var a = Math.random() * Math.PI * 2;
+    var sp = 2 + Math.random() * 5;
+    v.vx = Math.cos(a) * sp; v.vy = 2 + Math.random() * 4; v.vz = Math.sin(a) * sp * .3;
+    v.life = 1; v.spin = false;
+    scene.add(v.mesh);
+    vfx.push(v);
+  }
+}
+function spawnStars(x, y, z) {
+  for (var i = 0; i < 4; i++) {
+    var v = getV();
+    v.mesh.geometry = G_STAR;
+    v.mesh.material.color.set(0xffd54f);
+    v.mesh.material.opacity = 1;
+    v.mesh.position.set(x + (Math.random()-.5)*.5, y + .4, z + (Math.random()-.5)*.3);
+    v.vx = (Math.random()-.5)*3; v.vy = 3+Math.random()*2.5; v.vz = (Math.random()-.5)*.5;
+    v.life = 1.1; v.spin = true;
+    scene.add(v.mesh);
+    vfx.push(v);
+  }
+}
+
+// ─────────────────────────────────────
+// BULLETS (pooling)
+// ─────────────────────────────────────
+var bPool = [];
+function getBullet(isPlayer) {
+  var b;
+  if (bPool.length) { b = bPool.pop(); }
+  else { b = {mesh: new THREE.Mesh(G_BULLET, null), dx:0, dz:0, dmg:0, life:0, isPlayer:true}; }
+  b.mesh.material = isPlayer
+    ? new THREE.MeshBasicMaterial({color: 0x80ffff})
+    : new THREE.MeshBasicMaterial({color: 0xff6644});
+  b.isPlayer = isPlayer;
+  b.life = 2.2;
+  return b;
+}
+function retB(b) { scene.remove(b.mesh); bPool.push(b); }
+
+function fireBullet(x, z, dx, dz, dmg, isPlayer) {
+  var b = getBullet(isPlayer);
+  b.mesh.position.set(x, .62, z);
+  b.dx = dx; b.dz = dz; b.dmg = dmg;
+  scene.add(b.mesh);
+  bullets.push(b);
+}
+
+// ─────────────────────────────────────
+// CLEAR + START
+// ─────────────────────────────────────
+function clearAll() {
+  for (var i = 0; i < soldiers.length; i++) scene.remove(soldiers[i].mesh);
+  for (var i = 0; i < enemies.length;  i++) scene.remove(enemies[i].mesh);
+  for (var i = 0; i < bullets.length;  i++) scene.remove(bullets[i].mesh);
+  for (var i = 0; i < vfx.length;      i++) scene.remove(vfx[i].mesh);
+  for (var i = 0; i < walls.length;    i++) scene.remove(walls[i].mesh);
+  for (var i = 0; i < gObjs.length;    i++) scene.remove(gObjs[i]);
+  soldiers=[]; enemies=[]; bullets=[]; vfx=[]; walls=[]; gObjs=[]; sTimes=[];
+}
+
+function startGame() {
+  clearAll();
+  wave = S.wave || 1; kills = 0; alive = true; gTime = 0; playerX = 0; gateSpawned = false;
+  var sqSize = Math.max(1, Math.round(uval('squad')));
+  fRate  = uval('frate');
+  bDmg   = uval('dmg');
+  mSpeed = uval('speed');
+  buildArena();
+  spawnSquad(sqSize);
+  spawnWave();
+  document.getElementById('hud').classList.add('active');
+  document.getElementById('h-wv').textContent = 'WAVE ' + wave;
+  document.getElementById('h-ct').textContent = soldiers.length;
+  document.getElementById('h-kl').textContent = '0 KILLS';
+  document.getElementById('pf').style.width   = '0%';
+  gs = 'playing'; paused = false;
+}
+
+function endGame(win) {
+  alive = false; gs = 'result';
+  document.getElementById('hud').classList.remove('active');
+  var earned = Math.floor(kills * (1 + wave * .5));
+  S.coins += earned; save();
+  if (!win) sndLose();
+  document.getElementById('r-ic').textContent = win ? '🏆' : '💀';
+  document.getElementById('r-tt').textContent = win ? 'VICTORY' : 'DEFEATED';
+  document.getElementById('r-tt').className   = 'rttl ' + (win ? 'win' : 'lose');
+  document.getElementById('r-st').textContent = 'WAVE ' + wave + '  ·  ' + kills + ' KILLS';
+  document.getElementById('r-co').textContent = '+ ' + earned + ' 🪙 COINS';
+  showScreen('result-screen');
+}
+
+// ─────────────────────────────────────
+// PAUSE
+// ─────────────────────────────────────
+function togglePause() {
+  if (gs !== 'playing' && !paused) return;
+  paused = !paused;
+  document.getElementById('pbtn').textContent = paused ? '▶' : '⏸';
+  if (paused) showScreen('pause-screen');
+  else        showScreen(null);
+}
+document.getElementById('pbtn').addEventListener('click', togglePause);
+
+// ─────────────────────────────────────
+// MAIN LOOP
+// ─────────────────────────────────────
+var lastTs = 0;
+function loop(ts) {
+  requestAnimationFrame(loop);
+  var dt = Math.min((ts - lastTs) / 1000, .05);
+  lastTs = ts;
+
+  // MENU
+  if (gs === 'menu') {
+    mPts.rotation.y += dt * .03;
+    mCam.position.x = Math.sin(ts * .00016) * 1.8;
+    renderer.render(mScene, mCam);
+    return;
+  }
+  if (gs !== 'playing' || paused) {
+    renderer.render(scene, cam);
+    return;
+  }
+
+  gTime += dt;
+  roadOff += dt * WORLD_SPD * .06;
+  roadTex.offset.y = roadOff;
+
+  var activeE = [];
+  for (var i = 0; i < enemies.length; i++) {
+    if (enemies[i].active && enemies[i].hp > 0) activeE.push(enemies[i]);
+  }
+
+  // ── SOLDIERS
+  var tpts = triPos(soldiers.length);
+  for (var i = 0; i < soldiers.length; i++) {
+    var s  = soldiers[i];
+    var tp = tpts[i] || {x:0, z:0};
+    var tx = Math.max(-LANE+.9, Math.min(LANE-.9, playerX + tp.x));
+    s.mesh.position.x += (tx - s.mesh.position.x) * .15;
+    s.mesh.position.z  = SQUAD_Z + tp.z;
+    s.mesh.position.y  = Math.abs(Math.sin(gTime * 5 + s.mesh._ph)) * .06;
+    s.mesh.rotation.x  = -.1;
+
+    // SHOOT STRAIGHT FORWARD
+    sTimes[i] -= dt;
+    if (sTimes[i] <= 0 && activeE.length > 0) {
+      sTimes[i] = 1 / Math.max(.5, fRate);
+      // slight X nudge toward nearest enemy column
+      var nearX = 0, bestD = 9999;
+      for (var j = 0; j < activeE.length; j++) {
+        var dd = Math.abs(activeE[j].x - s.mesh.position.x);
+        if (dd < bestD) { bestD = dd; nearX = activeE[j].x; }
+      }
+      var nudge = (nearX - s.mesh.position.x) * .12;
+      var bx = nudge, bz = -BSPD;
+      var bl = Math.sqrt(bx*bx + bz*bz);
+      fireBullet(s.mesh.position.x, s.mesh.position.z, bx/bl*BSPD, bz/bl*BSPD, bDmg, true);
+      if (ts - lastShootSnd > 100) { sndShoot(); lastShootSnd = ts; }
+    }
+  }
+
+  // ── ENEMIES scroll + shoot
+  for (var i = 0; i < activeE.length; i++) {
+    var e = activeE[i];
+    e.z += WORLD_SPD * dt;
+    e.mesh.position.z = e.z;
+    e.mesh.position.y = Math.abs(Math.sin(gTime * 2 + e.mesh._ph)) * .09;
+
+    if (e.flash > 0) {
+      e.flash -= dt;
+      if (e.flash <= 0) {
+        e.mesh.children[0].children[0].material.emissiveIntensity = .55;
+        e.mesh.children[1].children[0].material.emissiveIntensity = .55;
+      }
+    }
+
+    // enemy shoot
+    e.mesh._eShoot = (e.mesh._eShoot || 0) - dt;
+    if (e.mesh._eShoot <= 0 && soldiers.length > 0) {
+      e.mesh._eShoot = E_SHOOT_CD + Math.random() * .8;
+      var tgt = soldiers[Math.floor(Math.random() * soldiers.length)];
+      var ddx = tgt.mesh.position.x - e.x;
+      var ddz = SQUAD_Z - e.z;
+      var dlen = Math.sqrt(ddx*ddx + ddz*ddz) || 1;
+      fireBullet(e.x, e.z, ddx/dlen*BSPD*.75, ddz/dlen*BSPD*.75, .8, false);
+      if (ts - lastESnd > 200) { sndEShoot(); lastESnd = ts; }
+    }
+
+    // reached squad
+    if (e.z > SQUAD_Z + .4 && alive && soldiers.length > 0) {
+      e.active = false;
+      scene.remove(e.mesh);
+      spawnPops(e.x, .5, SQUAD_Z, 0xff3d5a, 5);
+      var ri = Math.floor(Math.random() * soldiers.length);
+      soldiers[ri].hp -= 2;
+      if (soldiers[ri].hp <= 0) {
+        spawnPops(soldiers[ri].mesh.position.x, .5, SQUAD_Z, 0x00e5ff, 5);
+        scene.remove(soldiers[ri].mesh);
+        soldiers.splice(ri, 1);
+        sTimes.splice(ri, 1);
+        document.getElementById('h-ct').textContent = soldiers.length;
+        if (soldiers.length === 0) { endGame(false); return; }
+      }
+    }
+  }
+
+  // ── GATES
+  for (var i = walls.length - 1; i >= 0; i--) {
+    var w = walls[i];
+    w.z += WORLD_SPD * dt;
+    w.mesh.position.z = w.z;
+    w.mesh._ph = (w.mesh._ph || 0) + dt * 2;
+    w.mesh._pt.intensity = 3.2 + Math.sin(w.mesh._ph) * 1.2;
+    if (!w.triggered && w.z > SQUAD_Z - 1 && w.z < SQUAD_Z + 2.5) {
+      var gLeft  = w.gx - (LANE/2) * .88;
+      var gRight = w.gx + (LANE/2) * .88;
+      if (playerX >= gLeft && playerX <= gRight) {
+        w.triggered = true;
+        applyOp(w.op);
+        spawnPops(w.gx, 2.5, SQUAD_Z, w.op.good ? 0x00e676 : 0xff3d5a, 10);
+      }
+    }
+    if (w.z > SQUAD_Z + 4) { scene.remove(w.mesh); walls.splice(i, 1); }
+  }
+
+  // ── BULLETS
+  for (var i = bullets.length - 1; i >= 0; i--) {
+    var b = bullets[i];
+    b.mesh.position.x += b.dx * dt;
+    b.mesh.position.z += b.dz * dt;
+    b.life -= dt;
+    var hit = false;
+
+    if (b.isPlayer) {
+      for (var j = enemies.length - 1; j >= 0; j--) {
+        var e = enemies[j];
+        if (!e.active || e.hp <= 0) continue;
+        var ddx = b.mesh.position.x - e.x;
+        var ddz = b.mesh.position.z - e.z;
+        if (Math.abs(ddx) < .9 && Math.abs(ddz) < .85) {
+          e.hp -= b.dmg;
+          e.flash = .1;
+          e.mesh.children[0].children[0].material.emissiveIntensity = 3;
+          e.mesh.children[1].children[0].material.emissiveIntensity = 3;
+          e.mesh._upd(e.hp);
+          sndHit();
+          if (e.hp <= 0) {
+            e.active = false; kills++;
+            spawnPops(e.x, .5, e.z, 0xff3d5a, 7);
+            spawnStars(e.x, .8, e.z);
+            scene.remove(e.mesh);
+            S.coins += wave; save();
+            document.getElementById('h-kl').textContent = kills + ' KILLS';
+            sndKill();
+          }
+          hit = true; break;
+        }
+      }
+    } else {
+      for (var j = soldiers.length - 1; j >= 0; j--) {
+        var s = soldiers[j];
+        var ddx = b.mesh.position.x - s.mesh.position.x;
+        var ddz = b.mesh.position.z - s.mesh.position.z;
+        if (Math.abs(ddx) < .45 && Math.abs(ddz) < .45) {
+          s.hp -= b.dmg;
+          sndHit();
+          spawnPops(s.mesh.position.x, .5, s.mesh.position.z, 0x00e5ff, 3);
+          if (s.hp <= 0) {
+            scene.remove(s.mesh);
+            soldiers.splice(j, 1);
+            sTimes.splice(j, 1);
+            document.getElementById('h-ct').textContent = soldiers.length;
+            if (soldiers.length === 0 && alive) { endGame(false); return; }
+          }
+          hit = true; break;
+        }
+      }
+    }
+    if (hit || b.life <= 0) { retB(b); bullets.splice(i, 1); }
+  }
+
+  // ── VFX
+  for (var i = vfx.length - 1; i >= 0; i--) {
+    var v = vfx[i];
+    v.life -= dt * (v.spin ? 1.4 : 2.2);
+    v.mesh.position.x += v.vx * dt;
+    v.mesh.position.y += v.vy * dt;
+    v.mesh.position.z += v.vz * dt;
+    v.vy -= 15 * dt;
+    if (v.spin) { v.mesh.rotation.x += dt*8; v.mesh.rotation.z += dt*6; }
+    v.mesh.material.opacity = Math.max(0, v.life);
+    if (v.life <= 0) { retV(v); vfx.splice(i, 1); }
+  }
+
+  // ── SQUAD GLOW + CAMERA
+  squadGlow.position.set(playerX, .8, SQUAD_Z);
+  cam.position.x += (playerX * .3 - cam.position.x) * .07;
+  cam.lookAt(cam.position.x * .5, 0, SQUAD_Z - 8);
+
+  // ── PROGRESS BAR
+  var dead = 0;
+  for (var i = 0; i < enemies.length; i++) { if (!enemies[i].active || enemies[i].hp <= 0) dead++; }
+  document.getElementById('pf').style.width = (totalE > 0 ? dead / totalE * 100 : 0) + '%';
+
+  // ── WAVE CLEAR
+  var allDead = true;
+  for (var i = 0; i < enemies.length; i++) { if (enemies[i].active && enemies[i].hp > 0) { allDead = false; break; } }
+  if (!gateSpawned && allDead) {
+    gateSpawned = true;
+    spawnGates();
+    setTimeout(function() {
+      if (gs === 'playing' && gateSpawned) {
+        for (var i = 0; i < walls.length; i++) scene.remove(walls[i].mesh);
+        walls = []; gateSpawned = false;
+        wave++; S.wave = wave; save();
+        spawnWave();
+        document.getElementById('h-wv').textContent = 'WAVE ' + wave;
+      }
+    }, 7000);
+  }
+
+  renderer.render(scene, cam);
+}
+
+// ─────────────────────────────────────
+// INPUT
+// ─────────────────────────────────────
+var drag = false, lastDX = 0;
+function sDn(x) { drag = true; lastDX = x; getAC(); }
+function sMv(x) {
+  if (!drag || gs !== 'playing' || paused) return;
+  var dx = (x - lastDX) / innerWidth;
+  playerX = Math.max(-LANE+1, Math.min(LANE-1, playerX + dx * mSpeed * 5.5));
+  lastDX = x;
+}
+function sUp() { drag = false; }
+document.addEventListener('mousedown',  function(e) { if (gs==='playing') sDn(e.clientX); });
+document.addEventListener('mousemove',  function(e) { sMv(e.clientX); });
+document.addEventListener('mouseup',    sUp);
+document.addEventListener('touchstart', function(e) { if (gs==='playing') sDn(e.touches[0].clientX); }, {passive:true});
+document.addEventListener('touchmove',  function(e) { sMv(e.touches[0].clientX); }, {passive:true});
+document.addEventListener('touchend',   sUp);
+
+// ─────────────────────────────────────
+// SCREENS + UPGRADES
+// ─────────────────────────────────────
+function showScreen(id) {
+  var screens = document.querySelectorAll('.screen');
+  for (var i = 0; i < screens.length; i++) screens[i].classList.remove('active');
+  if (id) document.getElementById(id).classList.add('active');
+}
+function refreshMenu() {
+  document.getElementById('m-sq').textContent = Math.round(uval('squad'));
+  document.getElementById('m-co').textContent = Math.floor(S.coins);
+  document.getElementById('m-wv').textContent = S.wave || 1;
+}
+function renderUpgrades() {
+  document.getElementById('uc-v').textContent = Math.floor(S.coins);
+  var list = document.getElementById('ulist');
+  list.innerHTML = '';
+  var keys = Object.keys(S.upg);
+  for (var ki = 0; ki < keys.length; ki++) {
+    var k = keys[ki], u = S.upg[k];
+    var cost = Math.floor(u.cost * Math.pow(1.65, u.lv));
+    var val  = uval(k).toFixed(1);
+    var d = document.createElement('div');
+    d.className = 'uc';
+    d.innerHTML =
+      '<div style="font-size:23px;flex-shrink:0">' + u.icon + '</div>' +
+      '<div style="flex:1;min-width:0">' +
+        '<div class="un">' + u.name + '</div>' +
+        '<div class="ud">' + u.desc + '</div>' +
+        '<div class="ulv">LV.' + u.lv + ' · ' + val + '</div>' +
+      '</div>' +
+      '<button class="ub" id="ub-' + k + '" ' + (S.coins < cost ? 'disabled' : '') + '>🪙 ' + cost + '</button>';
+    (function(key, c) {
+      var btn = d.querySelector('#ub-' + key);
+      if (btn) btn.onclick = function() {
+        if (S.coins >= c) { S.coins -= c; S.upg[key].lv++; save(); renderUpgrades(); }
+      };
+    })(k, cost);
+    list.appendChild(d);
+  }
+}
+
+// ─────────────────────────────────────
+// BUTTON BINDINGS
+// ─────────────────────────────────────
+document.getElementById('btn-play').onclick   = function() { getAC(); showScreen(null); startGame(); };
+document.getElementById('btn-upg').onclick    = function() { renderUpgrades(); showScreen('upgrades'); };
+document.getElementById('btn-back').onclick   = function() { refreshMenu(); showScreen('menu'); };
+document.getElementById('btn-again').onclick  = function() { getAC(); showScreen(null); startGame(); };
+document.getElementById('btn-rmenu').onclick  = function() { clearAll(); gs='menu'; refreshMenu(); showScreen('menu'); };
+document.getElementById('btn-resume').onclick = togglePause;
+document.getElementById('btn-pmenu').onclick  = function() {
+  paused = false;
+  clearAll();
+  gs = 'menu';
+  document.getElementById('hud').classList.remove('active');
+  document.getElementById('pbtn').textContent = '⏸';
+  refreshMenu();
+  showScreen('menu');
+};
+
+refreshMenu();
+requestAnimationFrame(loop);
+</script>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+(THIS IS THE MESSAGE LOOK CHATGPT CAN U PLEASE MAKE THE GAME NOT SAVE LIKE THE FILE SAVES AND STUFF BUT WHEN U EXIT OR DIE IT STARTS A NEW GAME NOT FROM THE ROUND U DIED ON
